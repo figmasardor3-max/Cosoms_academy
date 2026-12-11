@@ -38,7 +38,7 @@ export type LessonBlock =
       type: 'table';
       caption: string;
       headers: string[];
-      rows: string[][];
+      rows: { cells: string[] }[];
     }
   | {
       type: 'image';

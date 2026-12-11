@@ -28,18 +28,112 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'figmasardor3@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
     // --- Validation Blueprints ---
     function isValidUserProfile(data) {
       return data.keys().hasAll(['uid', 'email', 'displayName', 'grade', 'role', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['uid', 'email', 'displayName', 'grade', 'role', 'createdAt', 'updatedAt'])
         && isValidId(data.uid)
-        && data.uid == request.auth.uid
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
         && data.grade is int && data.grade >= 6 && data.grade <= 11
         && data.role is string && data.role == 'student'
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    function isValidCourse(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'description', 'coverImage', 'category', 'categoryLabel',
+          'recommendedGrades', 'lessonOrder', 'lessonCount', 'estimatedMinutes',
+          'published', 'popular', 'order'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'description', 'coverImage', 'category', 'categoryLabel',
+          'recommendedGrades', 'lessonOrder', 'lessonCount', 'estimatedMinutes',
+          'published', 'popular', 'order', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 2000
+        && data.coverImage is string && data.coverImage.size() >= 1 && data.coverImage.size() <= 500
+        && data.category in ['astronomy', 'space_physics', 'astrochemistry']
+        && data.categoryLabel is string && data.categoryLabel.size() >= 2 && data.categoryLabel.size() <= 60
+        && data.recommendedGrades is string && data.recommendedGrades.size() >= 2 && data.recommendedGrades.size() <= 40
+        && data.lessonOrder is list && data.lessonOrder.size() <= 30
+        && (data.lessonOrder.size() == 0 || data.lessonOrder[0] is string)
+        && data.lessonCount is int && data.lessonCount >= 0 && data.lessonCount <= 30
+        && data.estimatedMinutes is int && data.estimatedMinutes >= 1 && data.estimatedMinutes <= 1000
+        && data.published is bool
+        && data.popular is bool
+        && data.order is int && data.order >= 0 && data.order <= 1000;
+    }
+
+    function isValidLesson(data) {
+      return data.keys().hasAll([
+          'id', 'courseId', 'title', 'summary', 'order', 'durationMinutes', 'blocks', 'sources', 'published'
+        ])
+        && data.keys().hasOnly([
+          'id', 'courseId', 'title', 'summary', 'order', 'durationMinutes', 'blocks', 'sources', 'published', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.courseId)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 200
+        && data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 500
+        && data.order is int && data.order >= 1 && data.order <= 50
+        && data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 300
+        && data.blocks is list && data.blocks.size() >= 1 && data.blocks.size() <= 50
+        && data.blocks[0] is map
+        && data.sources is list && data.sources.size() <= 20
+        && (data.sources.size() == 0 || data.sources[0] is map)
+        && data.published is bool;
+    }
+
+    function isValidTest(data) {
+      return data.keys().hasAll([
+          'id', 'courseId', 'title', 'description', 'category',
+          'recommendedGrades', 'questionCount', 'passingScorePercent', 'published'
+        ])
+        && data.keys().hasOnly([
+          'id', 'courseId', 'lessonId', 'title', 'description', 'category',
+          'recommendedGrades', 'questionCount', 'passingScorePercent', 'published'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.courseId)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 200
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 1000
+        && data.category in ['astronomy', 'space_physics', 'astrochemistry']
+        && data.recommendedGrades is string && data.recommendedGrades.size() >= 2 && data.recommendedGrades.size() <= 40
+        && data.questionCount is int && data.questionCount >= 1 && data.questionCount <= 50
+        && data.passingScorePercent is int && data.passingScorePercent >= 1 && data.passingScorePercent <= 100
+        && data.published is bool;
+    }
+
+    function isValidQuestion(data) {
+      return data.keys().hasAll(['id', 'testId', 'order', 'prompt', 'options', 'points'])
+        && data.keys().hasOnly(['id', 'testId', 'order', 'prompt', 'options', 'points'])
+        && isValidId(data.id)
+        && isValidId(data.testId)
+        && data.order is int && data.order >= 1 && data.order <= 50
+        && data.prompt is string && data.prompt.size() >= 5 && data.prompt.size() <= 1000
+        && data.options is list && data.options.size() >= 2 && data.options.size() <= 6
+        && data.options[0] is map
+        && data.points is int && data.points >= 1 && data.points <= 100;
+    }
+
+    function isValidTestAnswerKey(data) {
+      return data.keys().hasAll(['questionId', 'testId', 'correctOptionId', 'explanation'])
+        && data.keys().hasOnly(['questionId', 'testId', 'correctOptionId', 'explanation', 'sourceTitle', 'sourceUrl'])
+        && isValidId(data.questionId)
+        && isValidId(data.testId)
+        && data.correctOptionId is string && data.correctOptionId.size() >= 1 && data.correctOptionId.size() <= 16
+        && data.explanation is string && data.explanation.size() >= 5 && data.explanation.size() <= 2000;
     }
 
     function isValidLessonProgress(data) {
@@ -60,74 +154,93 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
-    // User Profiles (PII isolated strictly to owner)
+    // Admin registry (read own record or admin, write only via Firebase Console)
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // User Profiles (PII isolated strictly to owner and admin)
     match /users/{userId} {
-      allow get: if isValidId(userId) && isOwner(userId);
-      allow list: if false;
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
       allow create: if isValidId(userId)
         && isOwner(userId)
         && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
         && incoming().uid == userId
         && request.auth.token.email is string
         && incoming().email == request.auth.token.email
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
       allow update: if isValidId(userId)
-        && isOwner(userId)
         && isValidUserProfile(incoming())
         && incoming().uid == existing().uid
         && incoming().email == existing().email
         && incoming().role == existing().role
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'grade', 'updatedAt']);
+        && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'grade', 'updatedAt']))
+        );
       allow delete: if false;
     }
 
-    // Public Courses Catalog (published courses only, read-only for clients)
+    // Public Courses Catalog (published courses readable publicly; admin full control)
     match /courses/{courseId} {
-      allow get: if isValidId(courseId) && existing().published == true;
-      allow list: if resource.data.published == true;
-      allow create, update, delete: if false;
+      allow get: if isValidId(courseId) && (isAdmin() || (resource != null && existing().published == true));
+      allow list: if resource.data.published == true || isAdmin();
+      allow create, update: if isValidId(courseId) && isAdmin() && isValidCourse(incoming()) && incoming().id == courseId;
+      allow delete: if isValidId(courseId) && isAdmin();
     }
 
-    // Lessons (authenticated users only, published only, read-only for clients)
+    // Lessons (authenticated users read published; admin full control)
     match /lessons/{lessonId} {
-      allow get: if isSignedIn() && isValidId(lessonId) && existing().published == true;
-      allow list: if isSignedIn() && resource.data.published == true;
-      allow create, update, delete: if false;
+      allow get: if isSignedIn() && isValidId(lessonId) && (isAdmin() || (resource != null && existing().published == true));
+      allow list: if isSignedIn() && (resource.data.published == true || isAdmin());
+      allow create, update: if isValidId(lessonId) && isAdmin() && isValidLesson(incoming()) && incoming().id == lessonId;
+      allow delete: if isValidId(lessonId) && isAdmin();
     }
 
-    // Tests Catalog (authenticated users only, published only, read-only for clients)
+    // Tests Catalog (authenticated users read published; admin full control)
     match /tests/{testId} {
-      allow get: if isSignedIn() && isValidId(testId) && existing().published == true;
-      allow list: if isSignedIn() && resource.data.published == true;
-      allow create, update, delete: if false;
+      allow get: if isSignedIn() && isValidId(testId) && (isAdmin() || (resource != null && existing().published == true));
+      allow list: if isSignedIn() && (resource.data.published == true || isAdmin());
+      allow create, update: if isValidId(testId) && isAdmin() && isValidTest(incoming()) && incoming().id == testId;
+      allow delete: if isValidId(testId) && isAdmin();
     }
 
-    // Test Questions without correct answers (authenticated users only, read-only for clients)
+    // Test Questions without correct answers (authenticated users read; admin full control)
     match /questions/{questionId} {
       allow get: if isSignedIn() && isValidId(questionId);
       allow list: if isSignedIn() && isValidId(resource.data.testId);
-      allow create, update, delete: if false;
+      allow create, update: if isValidId(questionId) && isAdmin() && isValidQuestion(incoming()) && incoming().id == questionId;
+      allow delete: if isValidId(questionId) && isAdmin();
     }
 
-    // Secret Answer Keys (strictly inaccessible from client SDKs)
+    // Secret Answer Keys (strictly inaccessible to regular students; admin only)
     match /testAnswerKeys/{questionId} {
-      allow read, write: if false;
+      allow get, list: if isAdmin();
+      allow create, update: if isValidId(questionId) && isAdmin() && isValidTestAnswerKey(incoming()) && incoming().questionId == questionId;
+      allow delete: if isValidId(questionId) && isAdmin();
     }
 
-    // Server-Graded Test Attempts (owner read-only; client writes strictly forbidden)
+    // Test Attempts (owner or admin read-only; client writes forbidden)
     match /testAttempts/{attemptId} {
-      allow get: if isSignedIn() && isValidId(attemptId) && existing().userId == request.auth.uid;
-      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && isValidId(attemptId) && (isAdmin() || (resource != null && existing().userId == request.auth.uid));
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create, update, delete: if false;
     }
 
-    // Lesson Progress (owner read/write, bound to valid published lesson and matching course)
+    // Lesson Progress (owner read/write, admin read, bound to valid published lesson and matching course)
     match /lessonProgress/{progressId} {
-      allow get: if isSignedIn() && isValidId(progressId) && existing().userId == request.auth.uid;
-      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && isValidId(progressId) && (
+        isAdmin() ||
+        (resource == null && progressId.matches('^' + request.auth.uid + '_[a-zA-Z0-9_\\-]+$')) ||
+        (resource != null && existing().userId == request.auth.uid)
+      );
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isSignedIn()
         && isValidId(progressId)
         && isValidLessonProgress(incoming())

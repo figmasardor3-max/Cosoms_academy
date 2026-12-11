@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { updateProfile as updateAuthProfile } from 'firebase/auth';
-import { Timestamp } from 'firebase/firestore';
+import { doc, getDoc, Timestamp } from 'firebase/firestore';
 import { useAuth } from '../context/AuthContext';
+import { db } from '../lib/firebase';
+import { publishCurriculumToFirestore } from '../services/adminSeedService';
 import { getFriendlyDataError } from '../services/firebaseErrors';
 import { getUserLessonProgress, getUserTestAttempts } from '../services/progressService';
 import { updateUserProfile } from '../services/userService';
@@ -33,12 +35,41 @@ export function ProfilePage() {
   const [passedCount, setPassedCount] = useState<number>(0);
   const [statsLoading, setStatsLoading] = useState(true);
 
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [seeding, setSeeding] = useState(false);
+  const [seedMessage, setSeedMessage] = useState<string | null>(null);
+  const [seedError, setSeedError] = useState<string | null>(null);
+
   useEffect(() => {
     if (profile) {
       setDisplayName(profile.displayName);
       setGrade(profile.grade);
     }
   }, [profile]);
+
+  useEffect(() => {
+    let active = true;
+    async function checkAdmin() {
+      if (!user) {
+        if (active) setIsAdmin(false);
+        return;
+      }
+      if (user.email === 'figmasardor3@gmail.com' && user.emailVerified) {
+        if (active) setIsAdmin(true);
+        return;
+      }
+      try {
+        const adminDoc = await getDoc(doc(db, 'admins', user.uid));
+        if (active) setIsAdmin(adminDoc.exists());
+      } catch {
+        if (active) setIsAdmin(false);
+      }
+    }
+    checkAdmin();
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   useEffect(() => {
     let active = true;
@@ -90,6 +121,23 @@ export function ProfilePage() {
     }
   };
 
+  const handleSeedCurriculum = async () => {
+    setSeedMessage(null);
+    setSeedError(null);
+    setSeeding(true);
+    try {
+      const result = await publishCurriculumToFirestore();
+      setSeedMessage(
+        `Учебные материалы опубликованы в Cloud Firestore: ${result.courses} курса, ${result.lessons} уроков, ${result.tests} теста и ${result.questions} вопросов.`
+      );
+    } catch (err) {
+      console.error('[ProfilePage] Ошибка публикации каталога:', err);
+      setSeedError(getFriendlyDataError(err));
+    } finally {
+      setSeeding(false);
+    }
+  };
+
   const handleLogout = async () => {
     await logout();
     navigate('/login', { replace: true });
@@ -115,7 +163,7 @@ export function ProfilePage() {
           <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
             <span>{profile?.email || user?.email}</span>
             <span aria-hidden="true">·</span>
-            <span>Ученик</span>
+            <span>{isAdmin ? 'Администратор и ученик' : 'Ученик'}</span>
             <span aria-hidden="true">·</span>
             <span>Регистрация: {formatCreatedDate(profile?.createdAt)}</span>
           </div>
@@ -151,6 +199,49 @@ export function ProfilePage() {
           </div>
         </div>
       </div>
+
+      {/* Verified Admin Curriculum Initialization */}
+      {isAdmin && (
+        <div className="bg-[#0D111A] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
+          <div className="space-y-1">
+            <h2 className="font-display text-lg font-semibold text-white">
+              Управление каталогом в Firestore (права администратора)
+            </h2>
+            <p className="text-sm text-slate-400 leading-relaxed">
+              Опубликуйте базовые курсы по Астрономии, Физике космоса и Астрохимии (3 курса, 12
+              уроков, 3 теста, 15 вопросов и закрытые ключи ответов). В дальнейшем любые материалы
+              можно редактировать в Firebase Console.
+            </p>
+          </div>
+
+          {seedError && (
+            <div
+              role="alert"
+              className="p-3.5 rounded-lg bg-rose-950/60 border border-rose-800/80 text-sm text-rose-200"
+            >
+              {seedError}
+            </div>
+          )}
+
+          {seedMessage && (
+            <div
+              role="status"
+              className="p-3.5 rounded-lg bg-emerald-950/60 border border-emerald-800/80 text-sm text-emerald-200"
+            >
+              {seedMessage}
+            </div>
+          )}
+
+          <button
+            type="button"
+            disabled={seeding}
+            onClick={handleSeedCurriculum}
+            className="px-5 py-2.5 rounded-lg bg-violet-500 hover:bg-violet-400 disabled:opacity-60 text-white font-semibold text-sm transition-colors cursor-pointer"
+          >
+            {seeding ? 'Публикация в Firestore...' : 'Загрузить 3 курса, уроки и тесты в Firestore'}
+          </button>
+        </div>
+      )}
 
       {/* Edit Profile Form */}
       <div className="bg-[#0D111A] border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">

@@ -28,7 +28,6 @@ export function getFriendlyAuthError(error: unknown): string {
   }
 
   if (error instanceof Error && error.message) {
-    // Do not expose raw Firebase technical strings
     if (error.message.includes('Firebase:') || error.message.includes('auth/')) {
       return 'Ошибка авторизации. Проверьте введённые данные и повторите попытку.';
     }
@@ -42,14 +41,34 @@ export function getFriendlyDataError(error: unknown): string {
   if (error instanceof FirebaseError) {
     switch (error.code) {
       case 'permission-denied':
-        return 'У вас нет прав для выполнения этого действия или просмотра этих материалов.';
+        return `Нет прав доступа в Firestore (${error.message}).`;
       case 'unavailable':
-        return 'Сервис базы данных временно недоступен. Проверьте подключение к сети.';
+        return 'Сервис Cloud Firestore временно недоступен. Проверьте подключение к сети.';
       case 'not-found':
-        return 'Запрошенный материал не найден.';
+        return 'Запрошенный документ или коллекция не найдены.';
+      case 'invalid-argument':
+        return `Некорректная структура данных при записи в Firestore (${error.message}).`;
       default:
-        return 'Не удалось загрузить данные. Попробуйте обновить страницу.';
+        return `Ошибка Firestore (${error.code}): ${error.message}`;
     }
   }
-  return 'Не удалось загрузить данные. Попробуйте обновить страницу.';
+
+  if (error instanceof Error && error.message) {
+    try {
+      const parsed = JSON.parse(error.message) as {
+        error?: string;
+        operationType?: string;
+        path?: string | null;
+      };
+      if (parsed && typeof parsed.error === 'string') {
+        const pathPart = parsed.path ? ` [путь: ${parsed.path}]` : '';
+        return `Ошибка операции Firestore (${parsed.operationType || 'write'})${pathPart}: ${parsed.error}`;
+      }
+    } catch {
+      // Not a JSON FirestoreErrorInfo string, return exact message below
+    }
+    return error.message;
+  }
+
+  return 'Не удалось выполнить операцию с базой данных.';
 }

@@ -186,15 +186,18 @@ export function LessonPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-800/80 text-slate-200 tabular-nums">
-                        {block.rows.map((row, ri) => (
-                          <tr key={ri}>
-                            {row.map((cell, ci) => (
-                              <td key={ci} className="px-4 py-3">
-                                {cell}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
+                        {block.rows.map((row, ri) => {
+                          const cells = Array.isArray(row) ? row : row.cells;
+                          return (
+                            <tr key={ri}>
+                              {cells.map((cell, ci) => (
+                                <td key={ci} className="px-4 py-3">
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>

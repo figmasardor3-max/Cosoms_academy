@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, CheckCircle2, ExternalLink, Send } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, ExternalLink } from 'lucide-react';
 import { SpaceImage } from '../components/SpaceImage';
 import { COSMOS_IMAGES } from '../constants/assets';
 import { useAuth } from '../context/AuthContext';
@@ -361,30 +361,21 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Telegram Bot Info */}
+      {/* Future Railway & Bot Integration */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="bg-[#0D111A] border border-slate-800 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 text-xs font-mono text-violet-400">
-              <Send className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Telegram-навигатор академии</span>
-            </div>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
-              Быстрый доступ к курсам через Telegram-бота
+              Начните обучение в COSMOS ACADEMY
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Бот на базе grammY поддерживает команды{' '}
-              <span className="font-mono text-slate-200">/start</span>,{' '}
-              <span className="font-mono text-slate-200">/courses</span>,{' '}
-              <span className="font-mono text-slate-200">/website</span> и{' '}
-              <span className="font-mono text-slate-200">/help</span> для быстрого перехода к
-              разделам Астрономии, Физики космоса и Астрохимии. Подключение webhook запланировано на
-              этап серверной части.
+              Зарегистрируйтесь, выберите направление — Астрономия, Физика космоса или Астрохимия —
+              и сохраняйте прогресс прохождения уроков и тестов в Cloud Firestore.
             </p>
           </div>
           <Link
             to="/courses"
-            className="px-5 py-2.5 rounded-lg border border-slate-700 hover:border-slate-500 text-sm font-medium text-slate-200 hover:text-white transition-colors whitespace-nowrap shrink-0 self-start md:self-center"
+            className="px-5 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 self-start md:self-center"
           >
             Перейти к курсам
           </Link>

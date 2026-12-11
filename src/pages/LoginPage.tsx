@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { loginStudent } from '../services/authService';
+import { loginStudent, loginWithGoogle } from '../services/authService';
 
 export function LoginPage() {
   const { user, authReady, setProfileDirect } = useAuth();
@@ -34,6 +34,20 @@ export function LoginPage() {
       navigate(from, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не удалось войти в аккаунт.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError(null);
+    setSubmitting(true);
+    try {
+      const { profile } = await loginWithGoogle();
+      setProfileDirect(profile);
+      navigate(from, { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не удалось войти через Google.');
     } finally {
       setSubmitting(false);
     }
@@ -107,6 +121,21 @@ export function LoginPage() {
             {submitting ? 'Выполняется вход...' : 'Войти'}
           </button>
         </form>
+
+        <div className="relative flex items-center py-1">
+          <div className="flex-grow border-t border-slate-800" />
+          <span className="shrink-0 mx-3 text-xs text-slate-500">или</span>
+          <div className="flex-grow border-t border-slate-800" />
+        </div>
+
+        <button
+          type="button"
+          disabled={submitting}
+          onClick={handleGoogleSignIn}
+          className="w-full py-2.5 px-4 rounded-lg border border-slate-700 hover:border-slate-500 disabled:opacity-60 text-slate-100 font-medium text-sm transition-colors cursor-pointer"
+        >
+          Войти через Google
+        </button>
 
         <div className="pt-4 border-t border-slate-800 text-sm text-slate-400 text-center">
           Ещё нет аккаунта?{' '}

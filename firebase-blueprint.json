@@ -41,6 +41,25 @@
       },
       "required": ["uid", "email", "displayName", "grade", "role", "createdAt", "updatedAt"]
     },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Реестр администраторов платформы (управляется только через Firebase Console).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        }
+      },
+      "required": ["uid", "email"]
+    },
     "Course": {
       "title": "Course",
       "description": "Образовательный курс по астрономии, физике космоса или астрохимии.",
@@ -269,7 +288,7 @@
     },
     "TestAnswerKey": {
       "title": "TestAnswerKey",
-      "description": "Закрытый эталон правильных ответов и объяснений. Недоступен клиенту.",
+      "description": "Закрытый эталон правильных ответов и объяснений. Доступен только администратору / серверу.",
       "type": "object",
       "properties": {
         "questionId": {
@@ -293,13 +312,21 @@
           "type": "string",
           "minLength": 5,
           "maxLength": 2000
+        },
+        "sourceTitle": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 500
         }
       },
       "required": ["questionId", "testId", "correctOptionId", "explanation"]
     },
     "TestAttempt": {
       "title": "TestAttempt",
-      "description": "Проверенная сервером попытка прохождения теста.",
+      "description": "Проверенная попытка прохождения теста.",
       "type": "object",
       "properties": {
         "id": {
@@ -411,35 +438,39 @@
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "Профиль пользователя (чтение и обновление только владельцем, роль фиксирована как student)"
+      "description": "Профиль пользователя (чтение и обновление только владельцем или администратором; роль фиксирована как student)"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Реестр администраторов (только чтение владельцем, изменение через Firebase Console)"
     },
     "/courses/{courseId}": {
       "schema": { "$ref": "#/entities/Course" },
-      "description": "Публичный каталог курсов (чтение всем для опубликованных курсов, запись только через Admin SDK / Console)"
+      "description": "Публичный каталог курсов (чтение всем для опубликованных курсов, запись только администратором)"
     },
     "/lessons/{lessonId}": {
       "schema": { "$ref": "#/entities/Lesson" },
-      "description": "Уроки курсов (чтение после входа в систему, запись только через Admin SDK / Console)"
+      "description": "Уроки курсов (чтение после входа в систему, запись только администратором)"
     },
     "/tests/{testId}": {
       "schema": { "$ref": "#/entities/Test" },
-      "description": "Метаданные тестов (чтение после входа в систему, запись только через Admin SDK / Console)"
+      "description": "Метаданные тестов (чтение после входа в систему, запись только администратором)"
     },
     "/questions/{questionId}": {
       "schema": { "$ref": "#/entities/Question" },
-      "description": "Вопросы тестов без правильных ответов (чтение после входа в систему)"
+      "description": "Вопросы тестов без правильных ответов (чтение после входа в систему, запись только администратором)"
     },
     "/testAnswerKeys/{questionId}": {
       "schema": { "$ref": "#/entities/TestAnswerKey" },
-      "description": "Закрытая коллекция эталонных ответов (полный запрет чтения/записи с клиента)"
+      "description": "Закрытая коллекция эталонных ответов (доступна только администратору и серверу, недоступна обычным ученикам)"
     },
     "/testAttempts/{attemptId}": {
       "schema": { "$ref": "#/entities/TestAttempt" },
-      "description": "История попыток тестов (чтение только своих записей, создание только сервером через Admin SDK)"
+      "description": "История попыток тестов (чтение только своих записей или администратором; запись с клиента запрещена)"
     },
     "/lessonProgress/{progressId}": {
       "schema": { "$ref": "#/entities/LessonProgress" },
-      "description": "Прогресс прохождения уроков (чтение и запись только владельцем по предсказуемому ключу userId_lessonId)"
+      "description": "Прогресс прохождения уроков (чтение и запись владельцем по ключу userId_lessonId)"
     }
   }
 }

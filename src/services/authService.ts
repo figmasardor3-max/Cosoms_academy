@@ -1,8 +1,10 @@
 import {
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   updateProfile,
   type Unsubscribe,
@@ -19,6 +21,8 @@ export interface RegisterPayload {
   displayName: string;
   grade: number;
 }
+
+const googleProvider = new GoogleAuthProvider();
 
 export async function registerStudent(payload: RegisterPayload): Promise<{
   user: User;
@@ -45,6 +49,19 @@ export async function loginStudent(email: string, password: string): Promise<{
 }> {
   try {
     const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
+    const profile = await ensureUserProfile(credential.user);
+    return { user: credential.user, profile };
+  } catch (error) {
+    throw new Error(getFriendlyAuthError(error));
+  }
+}
+
+export async function loginWithGoogle(): Promise<{
+  user: User;
+  profile: UserProfile;
+}> {
+  try {
+    const credential = await signInWithPopup(auth, googleProvider);
     const profile = await ensureUserProfile(credential.user);
     return { user: credential.user, profile };
   } catch (error) {
