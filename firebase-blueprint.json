@@ -1,0 +1,445 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Профиль ученика платформы COSMOS ACADEMY.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "grade": {
+          "type": "integer",
+          "description": "Класс обучения (6–11)"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "grade", "role", "createdAt", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Образовательный курс по астрономии, физике космоса или астрохимии.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "coverImage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "category": {
+          "type": "string",
+          "enum": ["astronomy", "space_physics", "astrochemistry"]
+        },
+        "categoryLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "recommendedGrades": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "lessonOrder": {
+          "type": "array"
+        },
+        "lessonCount": {
+          "type": "integer"
+        },
+        "estimatedMinutes": {
+          "type": "integer"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "popular": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "coverImage",
+        "category",
+        "categoryLabel",
+        "recommendedGrades",
+        "lessonOrder",
+        "lessonCount",
+        "estimatedMinutes",
+        "published",
+        "popular",
+        "order"
+      ]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "Научный урок курса с формулами, таблицами, изображениями и проверяемыми источниками.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "courseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "order": {
+          "type": "integer"
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "blocks": {
+          "type": "array"
+        },
+        "sources": {
+          "type": "array"
+        },
+        "published": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "courseId",
+        "title",
+        "summary",
+        "order",
+        "durationMinutes",
+        "blocks",
+        "sources",
+        "published"
+      ]
+    },
+    "Test": {
+      "title": "Test",
+      "description": "Интерактивный тест по теме курса.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "courseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lessonId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "category": {
+          "type": "string",
+          "enum": ["astronomy", "space_physics", "astrochemistry"]
+        },
+        "recommendedGrades": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "questionCount": {
+          "type": "integer"
+        },
+        "passingScorePercent": {
+          "type": "integer"
+        },
+        "published": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "courseId",
+        "title",
+        "description",
+        "category",
+        "recommendedGrades",
+        "questionCount",
+        "passingScorePercent",
+        "published"
+      ]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Вопрос теста без правильного ответа (доступен авторизованным ученикам).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "options": {
+          "type": "array"
+        },
+        "points": {
+          "type": "integer"
+        }
+      },
+      "required": ["id", "testId", "order", "prompt", "options", "points"]
+    },
+    "TestAnswerKey": {
+      "title": "TestAnswerKey",
+      "description": "Закрытый эталон правильных ответов и объяснений. Недоступен клиенту.",
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "correctOptionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000
+        }
+      },
+      "required": ["questionId", "testId", "correctOptionId", "explanation"]
+    },
+    "TestAttempt": {
+      "title": "TestAttempt",
+      "description": "Проверенная сервером попытка прохождения теста.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "courseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "testTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "submissionKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "score": {
+          "type": "integer"
+        },
+        "maxScore": {
+          "type": "integer"
+        },
+        "percentage": {
+          "type": "integer"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "answers": {
+          "type": "array"
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "testId",
+        "courseId",
+        "testTitle",
+        "submissionKey",
+        "score",
+        "maxScore",
+        "percentage",
+        "passed",
+        "answers",
+        "submittedAt"
+      ]
+    },
+    "LessonProgress": {
+      "title": "LessonProgress",
+      "description": "Прогресс завершения урока пользователем.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "courseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lessonId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "courseId", "lessonId", "completed", "completedAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Профиль пользователя (чтение и обновление только владельцем, роль фиксирована как student)"
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Публичный каталог курсов (чтение всем для опубликованных курсов, запись только через Admin SDK / Console)"
+    },
+    "/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/Lesson" },
+      "description": "Уроки курсов (чтение после входа в систему, запись только через Admin SDK / Console)"
+    },
+    "/tests/{testId}": {
+      "schema": { "$ref": "#/entities/Test" },
+      "description": "Метаданные тестов (чтение после входа в систему, запись только через Admin SDK / Console)"
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Вопросы тестов без правильных ответов (чтение после входа в систему)"
+    },
+    "/testAnswerKeys/{questionId}": {
+      "schema": { "$ref": "#/entities/TestAnswerKey" },
+      "description": "Закрытая коллекция эталонных ответов (полный запрет чтения/записи с клиента)"
+    },
+    "/testAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/TestAttempt" },
+      "description": "История попыток тестов (чтение только своих записей, создание только сервером через Admin SDK)"
+    },
+    "/lessonProgress/{progressId}": {
+      "schema": { "$ref": "#/entities/LessonProgress" },
+      "description": "Прогресс прохождения уроков (чтение и запись только владельцем по предсказуемому ключу userId_lessonId)"
+    }
+  }
+}

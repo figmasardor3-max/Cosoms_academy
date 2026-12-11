@@ -1,0 +1,8 @@
+{
+  "name": "COSMOS ACADEMY",
+  "description": "Образовательная платформа о космосе для учеников 6–11 классов: астрономия, физика космоса и астрохимия.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
